@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cabritos Gamer - Memory Matrix</title>
+    <style>
+        /* Variáveis do Tema Gamer - Sincronizado com o Menu Principal */
+        :root {
+            --bg-main: #04040a;
+            --bg-card: #0c0c16;
+            --primary-cyan: #00d9ff;
+            --primary-purple: #b300ff;
+            --text-main: #ffffff;
+            --text-secondary: #9494b8;
+            --neon-glow-cyan: 0 0 20px rgba(0, 217, 255, 0.5);
+            --neon-glow-purple: 0 0 25px rgba(179, 0, 255, 0.6);
+            --radius-gamer: 12px;
+            --transition-speed: 0.3s;
+            
+            --spacing-sm: 10px;
+            --spacing-md: 20px;
+            --spacing-lg: 30px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Impact, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: var(--spacing-md);
+            background-image: 
+                radial-gradient(circle at center, rgba(179, 0, 255, 0.12) 0%, transparent 65%),
+                linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.4) 50%);
+            background-size: 100% 100%, 100% 4px; /* Linhas de fliperama antigo */
+        }
+
+        #game-container {
+            width: 100%;
+            max-width: 650px;
+        }
+
+        .cyber-game-box {
+            background: var(--bg-card);
+            border: 2px solid #22223b;
+            border-radius: var(--radius-gamer);
+            padding: 40px 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: border-color var(--transition-speed);
+        }
+
+        .cyber-game-box::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 4px;
+            background: linear-gradient(90deg, var(--primary-cyan), var(--primary-purple));
+        }
+
+        .game-header h1 {
+            font-size: 2.3rem;
+            margin-bottom: var(--spacing-sm);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            background: linear-gradient(90deg, #fff, var(--primary-cyan), var(--primary-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: var(--neon-glow-cyan);
+        }
+
+        .game-header p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .hero-info {
+            color: var(--primary-cyan);
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: var(--spacing-md);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 8px rgba(0, 217, 255, 0.3);
+        }
+
+        /* Barra de Estatísticas */
+        .stats-bar {
+            display: flex;
+            justify-content: space-around;
+            background: rgba(4, 4, 10, 0.6);
+            padding: 14px;
+            border-radius: var(--radius-gamer);
+            border: 1px solid rgba(148, 148, 184, 0.2);
+            margin-bottom: var(--spacing-lg);
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+
+        .stat-item {
+            letter-spacing: 1px;
+        }
+
+        .stat-item span {
+            color: var(--primary-cyan);
+            text-shadow: var(--neon-glow-cyan);
+        }
+
+        /* Grid do Jogo da Memória (4x4) */
+        .memory-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            max-width: 440px;
+            margin: 0 auto var(--spacing-lg);
+        }
+
+        /* Estrutura 3D do Card */
+        .card {
+            aspect-ratio: 1;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.5s;
+            transform-style: preserve-3d;
+        }
+
+        /* Estado quando a carta vira */
+        .card.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 8px;
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        /* Frente da Carta (Escondida por padrão) */
+        .card-front {
+            background: rgba(179, 0, 255, 0.1);
+            border: 2px solid var(--primary-purple);
+            color: #fff;
+            transform: rotateY(180deg);
+            box-shadow: inset 0 0 15px rgba(179, 0, 255, 0.2);
+        }
+
+        /* Verso da Carta (O que o jogador vê no início) */
+        .card-back {
+            background: rgba(255, 255, 255, 0.02);
+            border: 2px solid #22223b;
+            color: var(--primary-cyan);
+        }
+
+        /* Hover no padrão Cabritos Gamer */
+        .card:hover:not(.flipped) .card-back {
+            border-color: var(--primary-cyan);
+            box-shadow: var(--neon-glow-cyan);
+            background: rgba(0, 217, 255, 0.05);
+        }
+
+        /* Cartas combinadas e resolvidas */
+        .card.matched .card-front {
+            border-color: #00ff66;
+            box-shadow: 0 0 15px rgba(0, 255, 102, 0.4);
+        }
+
+        /* Status do Jogo */
+        .game-status-box {
+            min-height: 40px;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .status-msg {
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-secondary);
+        }
+
+        .status-win { 
+            color: #00ff66; 
+            text-shadow: 0 0 10px rgba(0, 255, 102, 0.5); 
+        }
+
+        /* Controles */
+        .game-controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            padding: 16px 28px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-radius: var(--radius-gamer);
+            cursor: pointer;
+            transition: all var(--transition-speed) ease-in-out;
+            text-decoration: none;
+            flex: 1;
+            min-width: 180px;
+            text-align: center;
+        }
+
+        /* Botão Resetar Matrix */
+        .btn-restart {
+            background: rgba(179, 0, 255, 0.03);
+            border: 2px solid rgba(179, 0, 255, 0.4);
+            color: var(--primary-purple);
+            display: none; /* Só ativa no final ou conforme script original */
+        }
+
+        .btn-restart:hover {
+            background: var(--primary-purple);
+            color: #fff;
+            border-color: var(--primary-purple);
+            box-shadow: var(--neon-glow-purple);
+        }
+
+        /* Botão Voltar ao Portal */
+        .btn-back {
+            background: rgba(0, 217, 255, 0.03);
+            border: 2px solid rgba(0, 217, 255, 0.4);
+            color: var(--primary-cyan);
+        }
+
+        .btn-back:hover {
+            background: var(--primary-cyan);
+            color: #000;
+            border-color: var(--primary-cyan);
+            box-shadow: var(--neon-glow-cyan);
+        }
+
+        @media (max-width: 480px) {
+            .game-header h1 { font-size: 1.8rem; }
+            .memory-grid { gap: 8px; }
+            .card-front { font-size: 1.5rem; }
+            .game-controls { flex-direction: column; }
+            .btn-action { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <div class="cyber-game-box">
+            <div class="game-header">
+                <h1>🧠 Memory Matrix ⚡</h1>
+                <p>Estabilize a memória virtual do sistema pareando os blocos de dados criptografados.</p>
+            </div>
+
+            <div class="hero-info" id="heroi">OPERADOR: USER_01</div>
+
+            <div class="stats-bar">
+                <div class="stat-item">MOVIMENTOS: <span id="contador-movimentos">0</span></div>
+                <div class="stat-item">PARES: <span id="contador-pares">0 / 8</span></div>
+            </div>
+
+            <div class="memory-grid" id="tabuleiro-memoria">
+                </div>
+
+            <div class="game-status-box">
+                <div class="status-msg" id="mensagem-texto">Encontre os pares correspondentes!</div>
+            </div>
+
+            <div class="game-controls">
+                <button class="btn-action btn-restart" id="btn-reiniciar" onclick="inicializarJogo()">🔄 Resetar Matrix</button>
+                <a href="index.html" style="flex: 1; display: flex; text-decoration: none;">
+                    <button class="btn-action btn-back" style="width: 100%;">← Voltar ao Portal</button>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Ícones cibernéticos convencionais (pares)
+        const iconesCiberneticos = ['💻', '💾', '🔒', '🔑', '🤖', '📡', '🛰️', '🔋'];
+        let cartasEcolhidas = [];
+        let movimentos = 0;
+        let paresEncontrados = 0;
+        let travado = false;
+
+        // Recupera Operador ativo
+        const operadorSalvo = localStorage.getItem("personagem");
+        if (operadorSalvo) {
+            document.getElementById("heroi").innerText = `OPERADOR: ${operadorSalvo.toUpperCase()}`;
+        }
+
+        function inicializarJogo() {
+            const grid = document.getElementById("tabuleiro-memoria");
+            grid.innerHTML = "";
+            cartasEcolhidas = [];
+            movimentos = 0;
+            paresEncontrados = 0;
+            travado = false;
+            
+            document.getElementById("contador-movimentos").innerText = movimentos;
+            document.getElementById("contador-pares").innerText = "0 / 8";
+            document.getElementById("mensagem-texto").innerText = "Encontre os pares correspondentes!";
+            document.getElementById("mensagem-texto").className = "status-msg";
+            document.getElementById("btn-reiniciar").style.display = "inline-block";
+
+            // Duplica os ícones para gerar os pares e embaralha de forma clássica
+            let deckCompleto = [...iconesCiberneticos, ...iconesCiberneticos];
+            deckCompleto.sort(() => Math.random() - 0.5);
+
+            // Cria os elementos do grid estruturalmente em 3D
+            deckCompleto.forEach((icone) => {
+                const card = document.createElement("div");
+                card.classList.add("card");
+                card.dataset.value = icone;
+
+                card.innerHTML = `
+                    <div class="card-inner">
+                        <div class="card-front">${icone}</div>
+                        <div class="card-back">?</div>
+                    </div>
+                `;
+
+                card.addEventListener("click", virarCarta);
+                grid.appendChild(card);
+            });
+        }
+
+        function virarCarta() {
+            if (travado) return;
+            if (this.classList.contains("flipped") || this.classList.contains("matched")) return;
+
+            this.classList.add("flipped");
+            cartasEcolhidas.push(this);
+
+            if (cartasEcolhidas.length === 2) {
+                movimentos++;
+                document.getElementById("contador-movimentos").innerText = movimentos;
+                checarPar();
+            }
+        }
+
+        function checarPar() {
+            let [carta1, { dataset: { value: value2 } }] = cartasEcolhidas;
+            let value1 = carta1.dataset.value;
+
+            if (value1 === value2) {
+                // Deu Match!
+                cartasEcolhidas.forEach(card => card.classList.add("matched"));
+                paresEncontrados++;
+                document.getElementById("contador-pares").innerText = `${paresEncontrados} / 8`;
+                cartasEcolhidas = [];
+                
+                if (paresEncontrados === 8) {
+                    document.getElementById("mensagem-texto").innerText = "Matrix Sincronizada! Vitória.";
+                    document.getElementById("mensagem-texto").className = "status-msg status-win";
+                }
+            } else {
+                // Errou - Vira de volta com um pequeno delay seguro
+                travado = true;
+                setTimeout(() => {
+                    cartasEcolhidas.forEach(card => card.classList.remove("flipped"));
+                    cartasEcolhidas = [];
+                    travado = false;
+                }, 800);
+            }
+        }
+
+        // Executa o setup automático ao carregar
+        window.onload = inicializarJogo;
+    </script>
+</body>
+</html>

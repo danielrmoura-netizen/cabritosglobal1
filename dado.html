@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cabritos Gamer - Mega Quiz</title>
+    <style>
+        /* Variáveis Estilo Neon Gamer */
+        :root {
+            --bg-main: #04040a;
+            --bg-card: #0c0c16;
+            --primary-cyan: #00d9ff;
+            --primary-purple: #b300ff;
+            --accent-green: #39ff14;
+            --accent-red: #ff0055;
+            --text-main: #ffffff;
+            --text-secondary: #9494b8;
+            --glow-cyan: 0 0 15px #00d9ff, 0 0 30px rgba(0, 217, 255, 0.2);
+            --glow-purple: 0 0 20px #b300ff, 0 0 40px rgba(179, 0, 255, 0.3);
+            --glow-green: 0 0 15px #39ff14;
+            --radius-gamer: 8px;
+            --transition-fast: 0.15s ease-in-out;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Impact, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background-image: 
+                radial-gradient(circle at center, rgba(179, 0, 255, 0.12) 0%, transparent 65%),
+                linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.4) 50%);
+            background-size: 100% 100%, 100% 4px;
+        }
+
+        #quiz-container {
+            width: 100%;
+            max-width: 600px;
+        }
+
+        /* Painel Central do Jogo */
+        .quiz-game {
+            background: var(--bg-card);
+            border: 2px solid #22223b;
+            border-radius: var(--radius-gamer);
+            padding: 30px 20px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.6);
+            position: relative;
+        }
+
+        .quiz-game:hover {
+            border-color: var(--primary-cyan);
+            box-shadow: var(--glow-cyan);
+        }
+
+        /* Título Principal */
+        .quiz-header h1 {
+            font-size: 2.3rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-align: center;
+            margin-bottom: 20px;
+            background: linear-gradient(90deg, #fff, var(--primary-cyan), var(--primary-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 10px rgba(0, 217, 255, 0.5));
+        }
+
+        /* Barra de Progresso Superior */
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid #22223b;
+            padding: 10px 15px;
+            border-radius: var(--radius-gamer);
+            margin-bottom: 25px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .score-display {
+            color: var(--accent-green);
+            text-shadow: var(--glow-green);
+            font-weight: bold;
+        }
+
+        /* Caixa da Pergunta */
+        .question-box {
+            background: rgba(0, 0, 0, 0.3);
+            border-left: 4px solid var(--primary-purple);
+            padding: 20px;
+            border-radius: var(--radius-gamer);
+            margin-bottom: 25px;
+            font-size: 1.2rem;
+            line-height: 1.5;
+            min-height: 90px;
+        }
+
+        /* Caixa das Alternativas */
+        .options-box {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        /* Botão de Resposta padrão */
+        .option-btn {
+            width: 100%;
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 2px solid #22223b;
+            color: var(--text-main);
+            border-radius: var(--radius-gamer);
+            font-size: 1rem;
+            text-align: left;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--primary-cyan);
+            background: rgba(0, 217, 255, 0.05);
+            padding-left: 25px;
+        }
+
+        /* Estilos de Feedback das Respostas */
+        .option-btn.correct {
+            border-color: var(--accent-green) !important;
+            background: rgba(57, 255, 20, 0.1) !important;
+            color: var(--accent-green) !important;
+            font-weight: bold;
+            box-shadow: var(--glow-green);
+        }
+
+        .option-btn.wrong {
+            border-color: var(--accent-red) !important;
+            background: rgba(255, 0, 85, 0.1) !important;
+            color: var(--accent-red) !important;
+            font-weight: bold;
+        }
+
+        /* Rodapé com botões de ação */
+        .controls {
+            display: flex;
+            gap: 15px;
+        }
+
+        .controls button {
+            flex: 1;
+            padding: 14px;
+            background: transparent;
+            border: 2px solid rgba(179, 0, 255, 0.4);
+            color: var(--primary-purple);
+            border-radius: var(--radius-gamer);
+            font-size: 0.9rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .controls button:hover:not(:disabled) {
+            background: var(--primary-purple);
+            color: #fff;
+            box-shadow: var(--glow-purple);
+        }
+
+        .btn-back {
+            border-color: #444 !important;
+            color: #aaa !important;
+        }
+
+        .btn-back:hover {
+            background: #fff !important;
+            color: #000 !important;
+            border-color: #fff !important;
+        }
+
+        a {
+            text-decoration: none;
+            display: flex;
+            flex: 1;
+        }
+
+        /* Tela de Resultados Finais */
+        .results-screen {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .final-score {
+            font-size: 4rem;
+            font-weight: 900;
+            color: var(--primary-cyan);
+            text-shadow: var(--glow-cyan);
+            margin: 20px 0;
+        }
+
+        .feedback-message {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 480px) {
+            .quiz-header h1 { font-size: 1.8rem; }
+            .question-box { font-size: 1rem; }
+            .option-btn { font-size: 0.9rem; padding: 12px; }
+            .controls { flex-direction: column; }
+            a { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="quiz-container">
+        <div class="quiz-game">
+            
+            <!-- Tela Ativa do Jogo -->
+            <div id="game-screen">
+                <div class="quiz-header">
+                    <h1>⚡ Mega Quiz Tech</h1>
+                </div>
+
+                <div class="status-bar">
+                    <div>Pergunta: <span id="current-question-num">1</span>/5</div>
+                    <div class="score-display">Pontos: <span id="score">0</span></div>
+                </div>
+
+                <div class="question-box" id="question-text">
+                    Carregando pergunta...
+                </div>
+
+                <div class="options-box" id="options-container">
+                    <!-- As alternativas vão aparecer aqui dinamicamente -->
+                </div>
+
+                <div class="controls">
+                    <button id="next-btn" onclick="nextQuestion()" disabled>Próxima ➔</button>
+                    <a href="index.html">
+                        <button class="btn-back" type="button">← Sair</button>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Tela de Fim de Jogo -->
+            <div id="end-screen" class="results-screen" style="display: none;">
+                <h1>🎮 Fim de Jogo!</h1>
+                <div class="final-score" id="final-score-val">0/5</div>
+                <div class="feedback-message" id="final-message">Mandou bem!</div>
+                
+                <div class="controls">
+                    <button onclick="startNextRound()">🔄 Jogar Novas Perguntas</button>
+                    <a href="index.html">
+                        <button class="btn-back" type="button">← Voltar para o Início</button>
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Grande Banco de Dados com 10 perguntas divididas em Rodada 1 e Rodada 2
+        const allQuestions = [
+            // --- RODADA 1 (Primeiras 5 perguntas) ---
+            {
+                question: "Qual desses é considerado o console de videogame mais vendido de todos os tempos?",
+                options: ["PlayStation 2", "Xbox 360", "Nintendo Wii", "PlayStation 4"],
+                correct: 0
+            },
+            {
+                question: "O que significa a sigla 'RAM' na computação?",
+                options: ["Rede de Acesso Múltiplo", "Memória de Acesso Aleatório", "Armazenamento Rápido Automatizado", "Processador de Alta Velocidade"],
+                correct: 1
+            },
+            {
+                question: "Em qual jogo de sucesso os jogadores caem de um ônibus voador em uma ilha?",
+                options: ["Minecraft", "Free Fire", "PUBG", "Fortnite"],
+                correct: 3
+            },
+            {
+                question: "Qual empresa criou o famoso sistema operacional Windows?",
+                options: ["Apple", "Google", "Microsoft", "Sony"],
+                correct: 2
+            },
+            {
+                question: "Qual é o principal objetivo no clássico jogo Pac-Man?",
+                options: ["Destruir naves espaciais", "Comer todas as pastilhas e fugir de fantasmas", "Salvar a princesa no topo do prédio", "Pular blocos e coletar moedas de ouro"],
+                correct: 1
+            },
+            
+            // --- RODADA 2 (Próximas 5 perguntas distintas) ---
+            {
+                question: "Quem é o irmão do encanador Mario nos jogos da Nintendo?",
+                options: ["Bowser", "Luigi", "Wario", "Yoshi"],
+                correct: 1
+            },
+            {
+                question: "Qual componente é conhecido como o 'cérebro' do computador?",
+                options: ["Placa de Vídeo (GPU)", "Disco Rígido (HD)", "Processador (CPU)", "Placa-Mãe"],
+                correct: 2
+            },
+            {
+                question: "Qual o jogo de blocos mais vendido do mundo onde você pode minerar e construir?",
+                options: ["Roblox", "Terraria", "Minecraft", "Lego Worlds"],
+                correct: 2
+            },
+            {
+                question: "O que significa a sigla 'WWW' usada no início dos sites da internet?",
+                options: ["Web World Wide", "World Wide Web", "Windows Web Word", "Wifi Wave World"],
+                correct: 1
+            },
+            {
+                question: "No mundo dos eSports, qual a função principal de um jogador 'Suporte'?",
+                options: ["Eliminar todos os inimigos sozinho", "Fugir das batalhas para sobreviver", "Proteger, curar e ajudar o seu time", "Destruir as torres principais rapidamente"],
+                correct: 2
+            }
+        ];
+
+        let currentRound = 1; // Controla se estamos na rodada 1 ou 2
+        let currentQuestionIndex = 0; // Index local da pergunta (0 a 4)
+        let score = 0;
+        let answered = false;
+        let activeQuestions = [];
+
+        function initQuiz() {
+            // Separa as perguntas com base na rodada atual
+            if (currentRound === 1) {
+                activeQuestions = allQuestions.slice(0, 5);
+            } else {
+                activeQuestions = allQuestions.slice(5, 10);
+            }
+            
+            currentQuestionIndex = 0;
+            score = 0;
+            answered = false;
+            
+            document.getElementById('game-screen').style.display = 'block';
+            document.getElementById('end-screen').style.display = 'none';
+            showQuestion();
+        }
+
+        function showQuestion() {
+            answered = false;
+            document.getElementById('next-btn').disabled = true;
+            
+            const q = activeQuestions[currentQuestionIndex];
+            document.getElementById('current-question-num').textContent = currentQuestionIndex + 1;
+            document.getElementById('score').textContent = score;
+            document.getElementById('question-text').textContent = q.question;
+
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+
+            q.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'option-btn';
+                button.textContent = option;
+                button.onclick = () => selectOption(index, button);
+                container.appendChild(button);
+            });
+        }
+
+        function selectOption(selectedIndex, clickedButton) {
+            if (answered) return;
+            answered = true;
+
+            const q = activeQuestions[currentQuestionIndex];
+            const buttons = document.querySelectorAll('.option-btn');
+
+            buttons.forEach(btn => btn.disabled = true);
+
+            if (selectedIndex === q.correct) {
+                clickedButton.classList.add('correct');
+                score++;
+                document.getElementById('score').textContent = score;
+            } else {
+                clickedButton.classList.add('wrong');
+                buttons[q.correct].classList.add('correct');
+            }
+
+            document.getElementById('next-btn').disabled = false;
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < activeQuestions.length) {
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('game-screen').style.display = 'none';
+            document.getElementById('end-screen').style.display = 'block';
+            
+            document.getElementById('final-score-val').textContent = `${score}/${activeQuestions.length}`;
+            
+            let message = "";
+            if (score === 5) message = "👑 MESTRE DOS GAMES! Você destruiu tudo nessa rodada!";
+            else if (score >= 3) message = "🎮 Ótimo jogo! Seu conhecimento tech está em dia!";
+            else message = "👾 Belo esforço! Que tal tentar a próxima rodada para subir de nível?";
+            
+            document.getElementById('final-message').textContent = message;
+        }
+
+        function startNextRound() {
+            // Alterna a rodada entre 1 e 2 toda vez que clica em reiniciar
+            currentRound = currentRound === 1 ? 2 : 1;
+            initQuiz();
+        }
+
+        // Inicia o jogo na primeira carga da página
+        window.onload = initQuiz;
+    </script>
+</body>
+</html>

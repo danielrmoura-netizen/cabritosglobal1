@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cabritos Gamer - Jogo da Velha</title>
+    <style>
+        /* Variáveis do Tema Cabritos Gamer */
+        :root {
+            --bg-main: #0a0a12;
+            --bg-card: #121220;
+            --primary-cyan: #00d9ff;
+            --primary-purple: #b300ff;
+            --accent-red: #ff0055;
+            --accent-green: #00ff88;
+            --accent-orange: #ffaa00;
+            --text-main: #ffffff;
+            --text-secondary: #8a8aab;
+            --neon-glow-cyan: 0 0 15px rgba(0, 217, 255, 0.4);
+            --neon-glow-purple: 0 0 25px rgba(179, 0, 255, 0.6);
+            --transition-speed: 0.4s;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-main);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(0, 217, 255, 0.05), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(179, 0, 255, 0.05), transparent 25%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-wrapper {
+            background: linear-gradient(145deg, var(--bg-card), #18182b);
+            border: 2px solid rgba(0, 217, 255, 0.2);
+            border-radius: 16px;
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            animation: fadeInDown 0.6s ease-out;
+            position: relative;
+        }
+
+        /* Animações */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes glow {
+            0% { text-shadow: 0 0 5px currentColor; }
+            50% { text-shadow: 0 0 20px currentColor; }
+            100% { text-shadow: 0 0 5px currentColor; }
+        }
+
+        .game-wrapper h1 {
+            font-size: 2.5rem;
+            margin: 0 0 10px 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-main);
+            text-shadow: var(--neon-glow-cyan);
+            background: linear-gradient(90deg, var(--primary-cyan), var(--primary-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .game-wrapper h2 {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            margin-bottom: 30px;
+            font-weight: 400;
+        }
+
+        /* Placar */
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            gap: 15px;
+        }
+
+        .info-box {
+            background: rgba(0, 217, 255, 0.05);
+            border: 1px solid rgba(0, 217, 255, 0.2);
+            border-radius: 10px;
+            padding: 15px;
+            flex: 1;
+            transition: all var(--transition-speed);
+        }
+
+        .info-box.active-turn {
+            border-color: var(--primary-purple);
+            box-shadow: var(--neon-glow-purple);
+            transform: translateY(-5px);
+            background: rgba(179, 0, 255, 0.1);
+        }
+
+        .info-box p {
+            margin: 0;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .info-box .value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary-cyan);
+            margin-top: 5px;
+            text-shadow: var(--neon-glow-cyan);
+        }
+
+        /* Tabuleiro */
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .cell {
+            aspect-ratio: 1;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(0, 217, 255, 0.2);
+            border-radius: 12px;
+            font-size: 3rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all var(--transition-speed);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: transparent;
+        }
+
+        .cell:hover:not(.taken) {
+            border-color: var(--primary-purple);
+            background: rgba(179, 0, 255, 0.1);
+            box-shadow: inset 0 0 15px rgba(179, 0, 255, 0.3);
+            transform: scale(1.05);
+        }
+
+        .cell.taken {
+            cursor: not-allowed;
+        }
+
+        .cell.x {
+            color: var(--accent-red);
+            border-color: var(--accent-red);
+            text-shadow: 0 0 15px var(--accent-red);
+            box-shadow: inset 0 0 15px rgba(255, 0, 85, 0.2);
+        }
+
+        .cell.o {
+            color: var(--accent-green);
+            border-color: var(--accent-green);
+            text-shadow: 0 0 15px var(--accent-green);
+            box-shadow: inset 0 0 15px rgba(0, 255, 136, 0.2);
+        }
+
+        /* Status do Jogo */
+        .status {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 30px;
+            min-height: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: color var(--transition-speed);
+        }
+
+        .status.active { color: var(--primary-cyan); }
+        .status.winner { color: var(--accent-green); animation: glow 1.5s ease-in-out infinite; }
+        .status.draw { color: var(--accent-orange); animation: glow 1.5s ease-in-out infinite; }
+
+        /* Botões Gamer */
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .controls.menu-buttons {
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: rgba(0, 217, 255, 0.05);
+            border: 1px solid var(--primary-cyan);
+            color: var(--primary-cyan);
+            font-size: 1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+
+        button:hover {
+            background: linear-gradient(90deg, var(--primary-cyan), var(--primary-purple));
+            color: #fff;
+            border-color: transparent;
+            box-shadow: var(--neon-glow-cyan);
+            transform: scale(1.02);
+        }
+
+        a {
+            text-decoration: none;
+            width: 100%;
+            display: flex;
+        }
+
+        .hidden { display: none !important; }
+
+        @media (max-width: 480px) {
+            .game-wrapper { padding: 25px 15px; }
+            .game-wrapper h1 { font-size: 2rem; }
+            .cell { font-size: 2.5rem; border-radius: 8px; }
+            .info-box p { font-size: 0.7rem; }
+            .info-box .value { font-size: 1.4rem; }
+            button { font-size: 0.85rem; padding: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <div id="app-container">
+        
+        <!-- TELA 1: MENU DE SELEÇÃO -->
+        <div id="menu-screen" class="game-wrapper">
+            <h1>⭕ Jogo da Velha ❌</h1>
+            <h2>Selecione o Modo de Combate</h2>
+            
+            <div class="controls menu-buttons">
+                <button onclick="startGame('PvAI')">👤 Jogador vs 🤖 Máquina</button>
+                <button onclick="startGame('PvP')">👤 Jogador vs 👤 Amigo</button>
+                <!-- Ajuste o href abaixo para o nome real do seu menu principal -->
+                <a href="index.html">
+                    <button style="width: 100%;">🚪 Voltar ao Menu</button>
+                </a>
+            </div>
+        </div>
+
+        <!-- TELA 2: O JOGO -->
+        <div id="game-screen" class="game-wrapper hidden">
+            <h1 id="game-title">Jogo da Velha</h1>
+            
+            <div class="game-info">
+                <div class="info-box" id="box-player1">
+                    <p id="label-player1">Você (X)</p>
+                    <div class="value" id="scoreX">0</div>
+                </div>
+                <div class="info-box">
+                    <p>Empates</p>
+                    <div class="value" style="color: var(--text-secondary); text-shadow: none;" id="scoreDraw">0</div>
+                </div>
+                <div class="info-box" id="box-player2">
+                    <p id="label-player2">Máquina (O)</p>
+                    <div class="value" style="color: var(--primary-purple); text-shadow: var(--neon-glow-purple);" id="scoreO">0</div>
+                </div>
+            </div>
+
+            <div class="status active" id="status">Preparando Sistemas...</div>
+
+            <div class="board" id="board">
+                <div class="cell" data-index="0"></div>
+                <div class="cell" data-index="1"></div>
+                <div class="cell" data-index="2"></div>
+                <div class="cell" data-index="3"></div>
+                <div class="cell" data-index="4"></div>
+                <div class="cell" data-index="5"></div>
+                <div class="cell" data-index="6"></div>
+                <div class="cell" data-index="7"></div>
+                <div class="cell" data-index="8"></div>
+            </div>
+
+            <div class="controls">
+                <button onclick="resetBoard()">🔄 Revanche</button>
+                <button onclick="returnToMenu()">⚙️ Trocar Modo</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let board = ['', '', '', '', '', '', '', '', ''];
+        let currentPlayer = 'X';
+        let gameActive = false;
+        let gameMode = 'PvAI'; // Pode ser 'PvAI' ou 'PvP'
+        
+        let scores = { X: 0, O: 0, Draw: 0 };
+
+        const winningConditions = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8], // Linhas
+            [0, 3, 6], [1, 4, 7], [2, 5, 8], // Colunas
+            [0, 4, 8], [2, 4, 6]             // Diagonais
+        ];
+
+        // Navegação de Telas
+        function startGame(mode) {
+            gameMode = mode;
+            scores = { X: 0, O: 0, Draw: 0 }; 
+            updateScoreDisplay();
+
+            document.getElementById('menu-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+
+            if (gameMode === 'PvP') {
+                document.getElementById('game-title').textContent = 'Modo Duelo';
+                document.getElementById('label-player1').textContent = 'Jogador 1 (X)';
+                document.getElementById('label-player2').textContent = 'Jogador 2 (O)';
+            } else {
+                document.getElementById('game-title').textContent = 'Modo Máquina';
+                document.getElementById('label-player1').textContent = 'Você (X)';
+                document.getElementById('label-player2').textContent = 'Máquina (O)';
+            }
+
+            resetBoard();
+        }
+
+        function returnToMenu() {
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('menu-screen').classList.remove('hidden');
+            gameActive = false;
+        }
+
+        // Lógica do Jogo
+        function checkWinner() {
+            for (let condition of winningConditions) {
+                const [a, b, c] = condition;
+                if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+                    return board[a];
+                }
+            }
+            return null;
+        }
+
+        function isBoardFull() {
+            return board.every(cell => cell !== '');
+        }
+
+        function updateDisplay() {
+            document.querySelectorAll('.cell').forEach((cell, index) => {
+                cell.textContent = board[index];
+                cell.classList.remove('x', 'o', 'taken');
+                if (board[index]) {
+                    cell.classList.add(board[index].toLowerCase(), 'taken');
+                }
+            });
+            updateTurnHighlights();
+        }
+
+        function updateTurnHighlights() {
+            const box1 = document.getElementById('box-player1');
+            const box2 = document.getElementById('box-player2');
+            
+            if (!gameActive) {
+                box1.classList.remove('active-turn');
+                box2.classList.remove('active-turn');
+                return;
+            }
+
+            if (currentPlayer === 'X') {
+                box1.classList.add('active-turn');
+                box2.classList.remove('active-turn');
+            } else {
+                box1.classList.remove('active-turn');
+                box2.classList.add('active-turn');
+            }
+        }
+
+        function updateScoreDisplay() {
+            document.getElementById('scoreX').textContent = scores.X;
+            document.getElementById('scoreO').textContent = scores.O;
+            document.getElementById('scoreDraw').textContent = scores.Draw;
+        }
+
+        function makeAIMove() {
+            if (!gameActive) return;
+
+            const emptyCells = board.map((cell, index) => cell === '' ? index : null).filter(val => val !== null);
+            if (emptyCells.length === 0) return;
+
+            const randomIndex = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+            board[randomIndex] = 'O';
+            
+            updateDisplay();
+            processEndOfTurn();
+        }
+
+        function getStatusText(winner) {
+            if (winner === 'X') return gameMode === 'PvP' ? '🎉 Jogador 1 Venceu!' : '🎉 Você Venceu!';
+            if (winner === 'O') return gameMode === 'PvP' ? '🎉 Jogador 2 Venceu!' : '💻 A Máquina Venceu!';
+            if (winner === 'Draw') return '🤝 Empate Técnico!';
+            
+            // Textos de Turno
+            if (currentPlayer === 'X') return gameMode === 'PvP' ? 'Turno do Jogador 1 (X)' : 'Sua vez de jogar';
+            if (currentPlayer === 'O') return gameMode === 'PvP' ? 'Turno do Jogador 2 (O)' : 'Calculando jogada...';
+        }
+
+        function processEndOfTurn() {
+            const winner = checkWinner();
+            const statusEl = document.getElementById('status');
+
+            if (winner) {
+                scores[winner]++;
+                statusEl.textContent = getStatusText(winner);
+                statusEl.className = 'status winner';
+                gameActive = false;
+            } else if (isBoardFull()) {
+                scores.Draw++;
+                statusEl.textContent = getStatusText('Draw');
+                statusEl.className = 'status draw';
+                gameActive = false;
+            } else {
+                currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+                statusEl.textContent = getStatusText(null);
+                statusEl.className = 'status active';
+                
+                if (gameActive && gameMode === 'PvAI' && currentPlayer === 'O') {
+                    setTimeout(makeAIMove, 700); 
+                }
+            }
+            
+            updateScoreDisplay();
+            updateTurnHighlights();
+        }
+
+        function resetBoard() {
+            board = ['', '', '', '', '', '', '', '', ''];
+            currentPlayer = 'X';
+            gameActive = true;
+            
+            updateDisplay();
+            
+            const statusEl = document.getElementById('status');
+            statusEl.textContent = getStatusText(null);
+            statusEl.className = 'status active';
+        }
+
+        // Event Listeners das Células
+        document.querySelectorAll('.cell').forEach(cell => {
+            cell.addEventListener('click', function() {
+                const index = this.dataset.index;
+                
+                if (!gameActive || board[index] !== '') return;
+                if (gameMode === 'PvAI' && currentPlayer === 'O') return; 
+
+                board[index] = currentPlayer;
+                updateDisplay();
+                processEndOfTurn();
+            });
+        });
+
+    </script>
+</body>
+</html>

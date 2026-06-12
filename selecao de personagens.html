@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cabritos Global - Escolha seu Personagem</title>
+    <style>
+        /* CSS Variáveis Gamer - Luz de Neon Extrema */
+        :root {
+            --bg-main: #04040a;
+            --bg-card: #0c0c16;
+            --primary-cyan: #00d9ff;
+            --primary-purple: #b300ff;
+            --neon-green: #39ff14;
+            --text-main: #ffffff;
+            --text-secondary: #9494b8;
+            --glow-cyan: 0 0 15px #00d9ff, 0 0 30px rgba(0, 217, 255, 0.2);
+            --glow-purple: 0 0 20px #b300ff, 0 0 40px rgba(179, 0, 255, 0.3);
+            --glow-green: 0 0 15px #39ff14;
+            --radius-gamer: 8px;
+            --transition-fast: 0.2s ease-in-out;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Impact, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-image: 
+                radial-gradient(circle at center, rgba(179, 0, 255, 0.12) 0%, transparent 65%),
+                linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.4) 50%);
+            background-size: 100% 100%, 100% 4px; /* Linhas de TV antiga/Fliperama */
+        }
+
+        #characters-section {
+            width: 100%;
+            max-width: 1300px;
+        }
+
+        /* Cabeçalho do Jogo */
+        .characters-header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .characters-header h1 {
+            font-size: 3rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            background: linear-gradient(90deg, #fff, var(--primary-cyan), var(--primary-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 10px rgba(0, 217, 255, 0.6));
+        }
+
+        .characters-header p {
+            color: var(--primary-cyan);
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-top: 5px;
+            opacity: 0.8;
+        }
+
+        /* Painel Superior de Controle / HUD */
+        .hud-panel {
+            max-width: 450px;
+            margin: 0 auto 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .selected-hero-display {
+            background: rgba(0, 0, 0, 0.7);
+            border-left: 4px solid var(--primary-cyan);
+            border-right: 4px solid var(--primary-purple);
+            padding: 12px 20px;
+            border-radius: var(--radius-gamer);
+            text-align: center;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .selected-hero-display h2 {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            letter-spacing: 2px;
+            margin-bottom: 2px;
+        }
+
+        .selected-hero-display p {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #fff;
+            letter-spacing: 1px;
+            text-shadow: var(--glow-cyan);
+        }
+
+        /* Botão Sair/Voltar */
+        .btn-abort {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid #22223b;
+            color: #aaa;
+            padding: 8px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+            border-radius: var(--radius-gamer);
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all var(--transition-fast);
+        }
+        .btn-abort:hover {
+            background: #fff;
+            color: #000;
+            border-color: #fff;
+        }
+
+        /* Grid de Personagens */
+        .characters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+        }
+
+        /* Cards dos Personagens */
+        .character-card {
+            background: var(--bg-card);
+            border: 2px solid #22223b;
+            border-radius: var(--radius-gamer);
+            padding: 25px 20px;
+            position: relative;
+            overflow: hidden;
+            transition: all var(--transition-fast);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between; /* Garante alinhamento vertical dos botões */
+        }
+
+        .character-card:hover {
+            transform: scale(1.03);
+            border-color: var(--primary-cyan);
+            box-shadow: var(--glow-cyan);
+        }
+
+        /* Quando o Personagem tá Selecionado */
+        .character-card.active-profile {
+            border-color: var(--primary-purple);
+            box-shadow: var(--glow-purple);
+            background: linear-gradient(180deg, #110924 0%, var(--bg-card) 100%);
+        }
+
+        .character-card.active-profile::before {
+            content: 'JOGADOR 1';
+            position: absolute;
+            top: 0; right: 0;
+            background: var(--primary-purple);
+            color: #fff;
+            font-size: 0.7rem;
+            font-weight: bold;
+            padding: 3px 12px;
+            letter-spacing: 1px;
+            border-bottom-left-radius: var(--radius-gamer);
+            box-shadow: var(--glow-purple);
+        }
+
+        /* Foto do Personagem */
+        .avatar-wrapper {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 15px;
+        }
+
+        .character-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 3px solid #22223b;
+            background: #000;
+            transition: all var(--transition-fast);
+        }
+
+        .character-card:hover .character-image {
+            border-color: var(--primary-cyan);
+            box-shadow: var(--glow-cyan);
+        }
+
+        .character-card.active-profile .character-image {
+            border-color: var(--primary-purple);
+            box-shadow: var(--glow-purple);
+        }
+
+        .character-info-block {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .character-name {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+            text-align: center;
+        }
+
+        .character-description {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            line-height: 1.4;
+            margin-bottom: 15px;
+            min-height: 48px;
+            text-align: center;
+            flex-grow: 1;
+        }
+
+        /* Barras de Status Simples */
+        .character-stats {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            text-align: left;
+            font-size: 0.75rem;
+            font-family: monospace;
+        }
+
+        .stat-line {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+            color: #fff;
+        }
+        .stat-line:last-child { margin-bottom: 0; }
+        
+        .stat-bar-fill {
+            color: var(--primary-cyan);
+            font-weight: bold;
+        }
+
+        /* Botão Escolher */
+        .character-select-btn {
+            background: transparent;
+            border: 2px solid rgba(0, 217, 255, 0.4);
+            color: var(--primary-cyan);
+            padding: 12px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-radius: var(--radius-gamer);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            width: 100%;
+        }
+
+        .character-select-btn:hover {
+            background: var(--primary-cyan);
+            color: #000;
+            box-shadow: var(--glow-cyan);
+            border-color: var(--primary-cyan);
+        }
+
+        .character-card.active-profile .character-select-btn {
+            border-color: var(--primary-purple);
+            color: #fff;
+            background: rgba(179, 0, 255, 0.2);
+        }
+
+        .character-card.active-profile .character-select-btn:hover {
+            background: var(--primary-purple);
+            box-shadow: var(--glow-purple);
+        }
+
+        a {
+            text-decoration: none;
+            width: 100%;
+        }
+
+        @media (max-width: 600px) {
+            .characters-header h1 { font-size: 2rem; }
+            .characters-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <section id="characters-section">
+        <div class="characters-header">
+            <h1>ESCOLHA SEU PERSONAGEM</h1>
+            <p>// PORTAL DE JOGOS CABRITOS GLOBAL</p>
+        </div>
+
+        <!-- Painel HUD Centralizado -->
+        <div class="hud-panel">
+            <div class="selected-hero-display">
+                <h2>[ PERSONAGEM SELECIONADO ]</h2>
+                <p id="hud-name">NENHUM JOGADOR ESCOLHIDO</p>
+            </div>
+            <a href="index.html" style="text-align: center;">
+                <button type="button" class="btn-abort">← Voltar sem alterar</button>
+            </a>
+        </div>
+
+        <div class="characters-grid">
+            <!-- JOGADOR 1 -->
+            <div class="character-card" data-hero="Sentinel Prime">
+                <div class="avatar-wrapper">
+                    <img src="assets/img/hero_iron.png" alt="Sentinel Prime" class="character-image">
+                </div>
+                <div class="character-info-block">
+                    <h3 class="character-name">Sentinel Prime</h3>
+                    <p class="character-description">Armadura de ouro e azul-claro. Muito inteligente e ótimo para criar estratégias.</p>
+                </div>
+                <div class="character-stats">
+                    <div class="stat-line"><span>INTELIGÊNCIA:</span><span class="stat-bar-fill">■■■■■</span></div>
+                    <div class="stat-line"><span>VELOCIDADE:</span><span class="stat-bar-fill" style="color:var(--primary-purple)">■■□□□</span></div>
+                    <div class="stat-line"><span>FORÇA:</span><span class="stat-bar-fill">■■■■□</span></div>
+                </div>
+                <button class="character-select-btn" onclick="escolher('Sentinel Prime')">ESCOLHER</button>
+            </div>
+
+            <!-- JOGADOR 2 -->
+            <div class="character-card" data-hero="Phantom Striker">
+                <div class="avatar-wrapper">
+                    <img src="assets/img/hero_spider.png" alt="Phantom Striker" class="character-image">
+                </div>
+                <div class="character-info-block">
+                    <h3 class="character-name">Phantom Striker</h3>
+                    <p class="character-description">Muito rápido e silencioso. Perfeito para atacar sem ninguém ver.</p>
+                </div>
+                <div class="character-stats">
+                    <div class="stat-line"><span>INTELIGÊNCIA:</span><span class="stat-bar-fill">■■■□□</span></div>
+                    <div class="stat-line"><span>VELOCIDADE:</span><span class="stat-bar-fill" style="color:var(--primary-purple)">■■■■■</span></div>
+                    <div class="stat-line"><span>FORÇA:</span><span class="stat-bar-fill">■■□□□</span></div>
+                </div>
+                <button class="character-select-btn" onclick="escolher('Phantom Striker')">ESCOLHER</button>
+            </div>
+
+            <!-- JOGADOR 3 -->
+            <div class="character-card" data-hero="Titan Force">
+                <div class="avatar-wrapper">
+                    <img src="assets/img/hero_hulk.png" alt="Titan Force" class="character-image">
+                </div>
+                <div class="character-info-block">
+                    <h3 class="character-name">Titan Force</h3>
+                    <p class="character-description">Força bruta pura e muita energia. O protetor gigante que defende nossa base.</p>
+                </div>
+                <div class="character-stats">
+                    <div class="stat-line"><span>INTELIGÊNCIA:</span><span class="stat-bar-fill">■■□□□</span></div>
+                    <div class="stat-line"><span>VELOCIDADE:</span><span class="stat-bar-fill" style="color:var(--primary-purple)">■□□□□</span></div>
+                    <div class="stat-line"><span>FORÇA:</span><span class="stat-bar-fill">■■■■■</span></div>
+                </div>
+                <button class="character-select-btn" onclick="escolher('Titan Force')">ESCOLHER</button>
+            </div>
+
+            <!-- JOGADOR 4 -->
+            <div class="character-card" data-hero="Storm Wielder">
+                <div class="avatar-wrapper">
+                    <img src="assets/img/hero_thor.png" alt="Storm Wielder" class="character-image">
+                </div>
+                <div class="character-info-block">
+                    <h3 class="character-name">Storm Wielder</h3>
+                    <p class="character-description">Controla os raios do céu e solta choques super poderosos nos inimigos.</p>
+                </div>
+                <div class="character-stats">
+                    <div class="stat-line"><span>INTELIGÊNCIA:</span><span class="stat-bar-fill">■■■■□</span></div>
+                    <div class="stat-line"><span>VELOCIDADE:</span><span class="stat-bar-fill" style="color:var(--primary-purple)">■■□□□</span></div>
+                    <div class="stat-line"><span>FORÇA:</span><span class="stat-bar-fill">■■■■□</span></div>
+                </div>
+                <button class="character-select-btn" onclick="escolher('Storm Wielder')">ESCOLHER</button>
+            </div>
+
+            <!-- JOGADOR 5 -->
+            <div class="character-card" data-hero="Shield Guardian">
+                <div class="avatar-wrapper">
+                    <img src="assets/img/hero_cap.png" alt="Shield Guardian" class="character-image">
+                </div>
+                <div class="character-info-block">
+                    <h3 class="character-name">Shield Guardian</h3>
+                    <p class="character-description">Defensor do time que usa escudos gigantes para proteger todo mundo dos ataques.</p>
+                </div>
+                <div class="character-stats">
+                    <div class="stat-line"><span>INTELIGÊNCIA:</span><span class="stat-bar-fill">■■■□□</span></div>
+                    <div class="stat-line"><span>VELOCIDADE:</span><span class="stat-bar-fill" style="color:var(--primary-purple)">■■■□□</span></div>
+                    <div class="stat-line"><span>FORÇA:</span><span class="stat-bar-fill">■■■■□</span></div>
+                </div>
+                <button class="character-select-btn" onclick="escolher('Shield Guardian')">ESCOLHER</button>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        function escolher(personagem) {
+            localStorage.setItem("personagem", personagem);
+            window.location.href = "index.html";
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            let personagem = localStorage.getItem("personagem");
+            let emoji = "";
+
+            if (personagem === "Sentinel Prime") emoji = "🤖";
+            else if (personagem === "Phantom Striker") emoji = "🕷️";
+            else if (personagem === "Titan Force") emoji = "💚";
+            else if (personagem === "Storm Wielder") emoji = "⚡";
+            else if (personagem === "Shield Guardian") emoji = "🛡️";
+
+            const hudName = document.getElementById("hud-name");
+            if (personagem && hudName) {
+                hudName.innerHTML = `${emoji} ${personagem.toUpperCase()} PRONTO`;
+            }
+
+            if (personagem) {
+                const cardAtivo = document.querySelector(`.character-card[data-hero="${personagem}"]`);
+                if (cardAtivo) {
+                    cardAtivo.classList.add("active-profile");
+                }
+            }
+        });
+    </script>
+</body>
+</html>

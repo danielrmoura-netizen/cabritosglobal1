@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cabritos Gamer - Menu de Jogos</title>
+    <style>
+        /* Variáveis do Tema Gamer */
+        :root {
+            --bg-main: #04040a;
+            --bg-card: #0c0c16;
+            --primary-cyan: #00d9ff;
+            --primary-purple: #b300ff;
+            --text-main: #ffffff;
+            --text-secondary: #9494b8;
+            --neon-glow-cyan: 0 0 20px rgba(0, 217, 255, 0.5);
+            --neon-glow-purple: 0 0 25px rgba(179, 0, 255, 0.6);
+            --radius-gamer: 12px;
+            --transition-speed: 0.3s;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Impact, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 140px 20px 100px 20px; /* Padding ajustado para a barra do topo fixa */
+            background-image: 
+                radial-gradient(circle at center, rgba(179, 0, 255, 0.12) 0%, transparent 65%),
+                linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.4) 50%);
+            background-size: 100% 100%, 100% 4px; /* Linhas de fliperama antigo */
+        }
+
+        /* BARRA SUPERIOR FIXA - Mantém o Widget Alinhado ao Título */
+        .top-navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 90px;
+            background: rgba(4, 4, 10, 0.92);
+            backdrop-filter: blur(10px);
+            border-bottom: 2px solid rgba(0, 217, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+        }
+
+        .header-title-area h1 {
+            font-size: 2.2rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: var(--neon-glow-cyan);
+            background: linear-gradient(90deg, #fff, var(--primary-cyan), var(--primary-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-title-area p {
+            color: var(--primary-cyan);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            opacity: 0.9;
+        }
+
+        /* Painel do Personagem Retificado e Alinhado à Direita */
+        .user-account-widget {
+            background: rgba(12, 12, 22, 0.85);
+            border: 1px solid rgba(0, 217, 255, 0.3);
+            border-radius: var(--radius-gamer);
+            padding: 8px 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+
+        .user-avatar-frame {
+            font-size: 1.8rem;
+            background: rgba(0, 217, 255, 0.1);
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            border: 2px solid var(--primary-cyan);
+            box-shadow: var(--neon-glow-cyan);
+            animation: pulseGlow 2s infinite alternate;
+        }
+
+        .user-info-text {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .user-status {
+            font-size: 0.6rem;
+            color: #00ff66;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .user-hero-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-hero-name {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: 0.5px;
+        }
+
+        .change-hero-btn {
+            background: rgba(179, 0, 255, 0.1);
+            border: 1px solid var(--primary-purple);
+            color: #fff;
+            font-size: 0.65rem;
+            font-weight: bold;
+            padding: 4px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all var(--transition-speed);
+        }
+        .change-hero-btn:hover {
+            color: #000;
+            background: var(--primary-purple);
+            box-shadow: var(--neon-glow-purple);
+        }
+
+        /* MENU DE NAVEGAÇÃO ENTRE ABAS */
+        .nav-tabs {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 40px;
+            width: 100%;
+            max-width: 1100px;
+            border-bottom: 1px solid rgba(148, 148, 184, 0.2);
+            padding-bottom: 10px;
+        }
+
+        .tab-button {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            padding: 8px 20px;
+            cursor: pointer;
+            width: auto;
+            border-radius: 0;
+            transition: all var(--transition-speed);
+        }
+
+        .tab-button:hover, .tab-button.active {
+            color: var(--primary-cyan);
+            text-shadow: var(--neon-glow-cyan);
+            background: transparent;
+            box-shadow: none;
+        }
+
+        .tab-button.active {
+            border-bottom: 3px solid var(--primary-cyan);
+        }
+
+        /* CONTEÚDOS DAS ABAS */
+        .tab-content {
+            display: none;
+            width: 100%;
+            max-width: 1100px;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Grid de Jogos Organizado em 2x2 */
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 40px;
+            width: 100%;
+            margin-bottom: 60px;
+        }
+
+        /* Cartões de Jogo */
+        .card {
+            background: var(--bg-card);
+            border: 2px solid #22223b;
+            border-radius: var(--radius-gamer);
+            padding: 0;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+            transition: all var(--transition-speed) ease-in-out;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+            min-height: 400px;
+        }
+
+        .card:hover {
+            transform: translateY(-8px) scale(1.02);
+            border-color: var(--primary-cyan);
+            box-shadow: var(--neon-glow-cyan);
+        }
+
+        /* Detalhes de Interface */
+        .card-tech-header {
+            background: linear-gradient(90deg, transparent, var(--primary-purple), transparent);
+            height: 5px;
+            width: 100%;
+            opacity: 0.6;
+        }
+        
+        .card-tech-footer {
+            background: linear-gradient(90deg, transparent, var(--primary-cyan), transparent);
+            height: 5px;
+            width: 100%;
+            opacity: 0.6;
+        }
+
+        .card:hover .card-tech-header {
+            background: linear-gradient(90deg, var(--primary-purple), var(--primary-cyan), var(--primary-purple));
+            opacity: 1;
+        }
+        
+        .card:hover .card-tech-footer {
+            background: linear-gradient(90deg, var(--primary-cyan), var(--primary-purple), var(--primary-cyan));
+            opacity: 1;
+        }
+
+        /* Conteúdo Interno */
+        .card-content {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            padding: 40px 35px 20px 35px;
+        }
+
+        .game-icon {
+            font-size: 4.8rem;
+            margin-bottom: 20px;
+            transition: transform var(--transition-speed) ease;
+            filter: drop-shadow(0 0 10px rgba(255,255,255,0.2));
+        }
+
+        .card:hover .game-icon {
+            transform: scale(1.15) rotate(3deg);
+        }
+
+        /* Título do Jogo */
+        .game-title {
+            font-size: 2.2rem;
+            font-weight: 900;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            background: linear-gradient(135deg, #ffffff 30%, var(--primary-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            position: relative;
+            padding-bottom: 12px;
+        }
+
+        .game-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 20%;
+            width: 60%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(0, 217, 255, 0.5), transparent);
+        }
+
+        .game-description {
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+            line-height: 1.6;
+            margin-top: 15px;
+            margin-bottom: 25px;
+            flex-grow: 1;
+        }
+
+        /* Botão */
+        .card-action {
+            padding: 0 35px 35px 35px;
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            background: rgba(0, 217, 255, 0.03);
+            border: 2px solid rgba(0, 217, 255, 0.4);
+            color: var(--primary-cyan);
+            font-size: 1.1rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-radius: var(--radius-gamer);
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+        }
+
+        button:hover {
+            background: var(--primary-cyan);
+            color: #000;
+            border-color: var(--primary-cyan);
+            box-shadow: var(--neon-glow-cyan);
+        }
+
+        a {
+            text-decoration: none;
+            width: 100%;
+        }
+
+        /* ABA SOBRE NÓS - ESTILIZAÇÃO PREMIUM */
+        .about-container {
+            background: var(--bg-card);
+            border: 2px solid #22223b;
+            border-radius: var(--radius-gamer);
+            padding: 50px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+            margin-bottom: 60px;
+        }
+
+        .about-header {
+            font-size: 2.5rem;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            color: #fff;
+            text-shadow: var(--neon-glow-purple);
+            border-bottom: 2px solid var(--primary-purple);
+            padding-bottom: 10px;
+        }
+
+        .about-text {
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+            line-height: 1.8;
+            margin-bottom: 40px;
+        }
+
+        .devs-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+        }
+
+        .dev-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(0, 217, 255, 0.2);
+            border-radius: var(--radius-gamer);
+            padding: 30px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: all var(--transition-speed);
+        }
+
+        .dev-card:hover {
+            border-color: var(--primary-purple);
+            box-shadow: var(--neon-glow-purple);
+            transform: translateY(-4px);
+        }
+
+        .dev-avatar {
+            font-size: 3rem;
+            background: rgba(179, 0, 255, 0.1);
+            width: 70px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            border: 2px solid var(--primary-purple);
+        }
+
+        .dev-info h3 {
+            font-size: 1.6rem;
+            color: #fff;
+            margin-bottom: 5px;
+        }
+
+        .dev-info p {
+            color: var(--primary-cyan);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: bold;
+        }
+
+        /* Rodapé Real da Página */
+        .main-footer {
+            width: 100%;
+            background-color: #06060f;
+            position: relative;
+            margin-top: auto;
+            padding: 25px 20px;
+            text-align: center;
+        }
+
+        /* Linhas Neon de Separação do Rodapé */
+        .footer-neon-line-top {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary-cyan), var(--primary-purple), transparent);
+            box-shadow: var(--neon-glow-cyan);
+        }
+
+        .footer-neon-line-bottom {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary-purple), var(--primary-cyan), transparent);
+            box-shadow: var(--neon-glow-purple);
+        }
+
+        .footer-text {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .footer-text span {
+            color: var(--primary-cyan);
+            font-weight: bold;
+        }
+
+        /* Animações */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulseGlow {
+            from { box-shadow: 0 0 10px rgba(0, 217, 255, 0.3); }
+            to { box-shadow: 0 0 22px rgba(0, 217, 255, 0.7); }
+        }
+
+        /* Responsividade */
+        @media (max-width: 900px) {
+            .top-navbar {
+                flex-direction: column;
+                height: auto;
+                padding: 15px 20px;
+                gap: 15px;
+            }
+            body { padding-top: 190px; }
+            .games-grid, .devs-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="top-navbar">
+        <div class="header-title-area">
+            <h1>🐐 Cabritos Gamer</h1>
+            <p>Escolha um jogo ou conheça nossa história</p>
+        </div>
+
+        <div class="user-account-widget">
+            <div class="user-avatar-frame" id="avatar-icone">👤</div>
+            <div class="user-info-text">
+                <span class="user-status">● STATUS: ONLINE</span>
+                <div class="user-hero-row">
+                    <span class="user-hero-name" id="nome-heroi">CARREGANDO...</span>
+                    <a href="selecao de personagens.html"><button class="change-hero-btn">Alterar Conta</button></a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <nav class="nav-tabs">
+        <button class="tab-button active" onclick="openTab('jogos')">Menu de Jogos</button>
+        <button class="tab-button" onclick="openTab('sobre')">Sobre Nós</button>
+    </nav>
+
+    <div id="jogos" class="tab-content active">
+        <div class="games-grid">
+            <div class="card">
+                <div class="card-tech-header"></div>
+                <div class="card-content">
+                    <div class="game-icon">❓</div>
+                    <h3 class="game-title">Quiz Gamer</h3>
+                    <p class="game-description">Acerte as perguntas e receba suas recompensas de pontuação máxima.</p>
+                </div>
+                <div class="card-action">
+                    <a href="dado.html">
+                        <button>▶ JOGAR</button>
+                    </a>
+                </div>
+                <div class="card-tech-footer"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-tech-header"></div>
+                <div class="card-content">
+                    <div class="game-icon">⭕</div>
+                    <h3 class="game-title">Jogo da Velha</h3>
+                    <p class="game-description">O jogo clássico de preencher as linhas. Jogue contra o computador ou com um amigo do lado.</p>
+                </div>
+                <div class="card-action">
+                    <a href="jogo da velha.html">
+                        <button>▶ JOGAR</button>
+                    </a>
+                </div>
+                <div class="card-tech-footer"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-tech-header"></div>
+                <div class="card-content">
+                    <div class="game-icon">🔤</div>
+                    <h3 class="game-title">Jogo da Memória</h3>
+                    <p class="game-description">Descubra qual é a palavra escondida escolhendo as letras antes que as chances acabem.</p>
+                </div>
+                <div class="card-action">
+                    <a href="jogo.html"> 
+                        <button>▶ JOGAR</button>
+                    </a>
+                </div>
+                <div class="card-tech-footer"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-tech-header"></div>
+                <div class="card-content">
+                    <div class="game-icon">🔍</div>
+                    <h3 class="game-title">Jogo da Forca</h3>
+                    <p class="game-description">Preste atenção nas dicas secretas e use a cabeça para adivinhar a resposta certa.</p>
+                </div>
+                <div class="card-action">
+                    <a href="jogo descubra palavras.html">
+                        <button>▶ JOGAR</button>
+                    </a>
+                </div>
+                <div class="card-tech-footer"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="sobre" class="tab-content">
+        <div class="about-container">
+            <h2 class="about-header">Sobre o Projeto</h2>
+            <p class="about-text">
+                O site <strong>Cabritos Gamer</strong> é um hub de entretenimento arcade projetado para reviver mini-jogos clássicos em uma interface totalmente futurista, responsiva e dinâmica. Desenvolvido como um projeto de estudantes dedicados à programação web, o ecossistema utiliza tecnologias nativas como HTML5, CSS3 avançado (com variáveis, grids e efeitos neon reflexivos) e JavaScript puro para gerenciamento de perfis em tempo real.
+            </p>
+            
+            <div class="devs-grid">
+                <div class="dev-card">
+                    <div class="dev-avatar">👨‍💻</div>
+                    <div class="dev-info">
+                        <h3>Cauê</h3>
+                        <p>Aluno / Desenvolvedor</p>
+                    </div>
+                </div>
+                <div class="dev-card">
+                    <div class="dev-avatar">🕹️</div>
+                    <div class="dev-info">
+                        <h3>Daniel</h3>
+                        <p>Aluno / Desenvolvedor</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="main-footer">
+        <div class="footer-neon-line-top"></div>
+        <p class="footer-text">© 2026 <span>Cabritos Gamer</span> - Todos os direitos reservados. // Sistema Operacional Comando v4.0</p>
+        <div class="footer-neon-line-bottom"></div>
+    </footer>
+
+    <script>
+        // Função para Alternar Abas (Tabs)
+        function openTab(tabName) {
+            const contents = document.getElementsByClassName("tab-content");
+            const buttons = document.getElementsByClassName("tab-button");
+            
+            for (let i = 0; i < contents.length; i++) {
+                contents[i].classList.remove("active");
+            }
+            for (let i = 0; i < buttons.length; i++) {
+                buttons[i].classList.remove("active");
+            }
+            
+            document.getElementById(tabName).classList.add("active");
+            event.currentTarget.classList.add("active");
+        }
+
+        // Lógica Original do Perfil Mantida
+        let personagem = localStorage.getItem("personagem");
+        let emoji = "";
+
+        const personagensMap = {
+            "Sentinel Prime": "🤖", 
+            "Phantom Striker": "🕷️", 
+            "Titan Force": "💚", 
+            "Storm Wielder": "⚡", 
+            "Shield Guardian": "🛡️"
+        };
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const nomeHeroiDisplay = document.getElementById("nome-heroi");
+            const avatarIconeDisplay = document.getElementById("avatar-icone");
+            
+            if (personagem) {
+                if (["Homem de Ferro", "Homem-Aranha", "Hulk", "Thor", "Capitão America"].includes(personagem)) {
+                    const conversoes = {
+                        "Homem de Ferro": "Sentinel Prime",
+                        "Homem-Aranha": "Phantom Striker",
+                        "Hulk": "Titan Force",
+                        "Thor": "Storm Wielder",
+                        "Capitão America": "Shield Guardian"
+                    };
+                    personagem = conversoes[personagem];
+                    localStorage.setItem("personagem", personagem);
+                }
+
+                emoji = personagensMap[personagem] || "👤";
+                nomeHeroiDisplay.innerText = personagem.toUpperCase();
+                avatarIconeDisplay.innerText = emoji;
+            } else {
+                nomeHeroiDisplay.innerText = "SEM PERFIL";
+                avatarIconeDisplay.innerText = "👤";
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cabritos Gamer - Jogo da Forca</title>
+    <style>
+        /* Variáveis do Tema Cabritos Gamer */
+        :root {
+            --bg-main: #0a0a12;
+            --bg-card: #121220;
+            --primary-cyan: #00d9ff;
+            --primary-purple: #b300ff;
+            --accent-red: #ff0055;
+            --accent-green: #00ff88;
+            --text-main: #ffffff;
+            --text-secondary: #8a8aab;
+            --neon-glow-cyan: 0 0 15px rgba(0, 217, 255, 0.4);
+            --neon-glow-purple: 0 0 25px rgba(179, 0, 255, 0.6);
+            --transition-speed: 0.3s;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-main);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(0, 217, 255, 0.05), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(179, 0, 255, 0.05), transparent 25%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Container Principal */
+        .game-wrapper {
+            background: linear-gradient(145deg, var(--bg-card), #18182b);
+            border: 2px solid rgba(0, 217, 255, 0.2);
+            border-radius: 16px;
+            padding: 40px 30px;
+            max-width: 800px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+            animation: fadeInDown 0.6s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin: 0 0 10px 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: var(--neon-glow-cyan);
+            background: linear-gradient(90deg, var(--primary-cyan), var(--primary-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }
+
+        /* Display do Herói */
+        .hero-info {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary-purple);
+            text-shadow: var(--neon-glow-purple);
+            margin-bottom: 20px;
+            background: rgba(179, 0, 255, 0.1);
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(179, 0, 255, 0.3);
+            display: inline-block;
+        }
+
+        /* Desenho da Forca (SVG) */
+        .hangman-drawing {
+            margin: 20px auto;
+            display: block;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            border: 1px solid rgba(0, 217, 255, 0.2);
+            padding: 20px;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .forca-base { stroke: var(--text-secondary); stroke-width: 4; stroke-linecap: round; }
+        .forca-corpo { stroke: var(--primary-cyan); stroke-width: 4; stroke-linecap: round; fill: transparent; transition: all 0.3s; }
+        
+        .hidden-part { opacity: 0; transform: scale(0.8); transform-origin: center; }
+        .show-part { opacity: 1; transform: scale(1); filter: drop-shadow(0 0 5px var(--primary-cyan)); }
+
+        /* Área da Dica */
+        .dica-box {
+            background: linear-gradient(135deg, rgba(0, 217, 255, 0.1) 0%, rgba(179, 0, 255, 0.1) 100%);
+            border: 1px solid var(--primary-cyan);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 25px;
+            box-shadow: var(--neon-glow-cyan);
+        }
+
+        .dica-box strong { color: var(--primary-cyan); }
+
+        /* Palavra Secreta */
+        .word-display {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .letter-box {
+            width: 45px;
+            height: 55px;
+            border-bottom: 4px solid var(--primary-purple);
+            font-size: 2rem;
+            font-weight: bold;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-main);
+            text-transform: uppercase;
+            text-shadow: var(--neon-glow-purple);
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 5px 5px 0 0;
+        }
+
+        /* Teclado Virtual */
+        .keyboard {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 25px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .key-button {
+            background: rgba(0, 217, 255, 0.05);
+            border: 1px solid var(--primary-cyan);
+            color: var(--primary-cyan);
+            font-size: 1.1rem;
+            font-weight: bold;
+            padding: 10px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all var(--transition-speed);
+            min-width: 45px;
+        }
+
+        .key-button:hover:not(:disabled) {
+            background: var(--primary-cyan);
+            color: var(--bg-main);
+            box-shadow: var(--neon-glow-cyan);
+            transform: translateY(-3px);
+        }
+
+        .key-button:disabled {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.2);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Mensagens de Fim de Jogo */
+        .status-message {
+            font-size: 1.5rem;
+            font-weight: bold;
+            min-height: 40px;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .success { color: var(--accent-green); text-shadow: 0 0 15px rgba(0, 255, 136, 0.6); }
+        .failure { color: var(--accent-red); text-shadow: 0 0 15px rgba(255, 0, 85, 0.6); }
+
+        /* Controles (Botões) */
+        .game-controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .game-controls button {
+            padding: 15px 25px;
+            background: rgba(0, 217, 255, 0.05);
+            border: 1px solid var(--primary-cyan);
+            color: var(--primary-cyan);
+            font-size: 1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .game-controls button:hover {
+            background: linear-gradient(90deg, var(--primary-cyan), var(--primary-purple));
+            color: #fff;
+            border-color: transparent;
+            box-shadow: var(--neon-glow-cyan);
+        }
+
+        a { text-decoration: none; flex: 1; display: flex; }
+        .hidden-element { display: none !important; }
+
+        @media (max-width: 600px) {
+            .game-wrapper { padding: 20px 15px; }
+            .header h1 { font-size: 1.8rem; }
+            .letter-box { width: 30px; height: 40px; font-size: 1.5rem; }
+            .key-button { padding: 8px 10px; min-width: 35px; font-size: 1rem; }
+            .hangman-drawing { width: 100%; max-width: 200px; height: auto; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-wrapper">
+        
+        <div class="header">
+            <h1>Ache a Palavra</h1>
+            <p>Acesse o sistema descobrindo a palavra antes que o protocolo falhe.</p>
+        </div>
+
+        <div class="hero-info" id="heroi">Carregando Perfil...</div>
+
+        <svg class="hangman-drawing" width="200" height="250" viewBox="0 0 200 250">
+            <line class="forca-base" x1="20" y1="230" x2="180" y2="230" />
+            <line class="forca-base" x1="50" y1="230" x2="50" y2="20" />
+            <line class="forca-base" x1="50" y1="20" x2="140" y2="20" />
+            <line class="forca-base" x1="140" y1="20" x2="140" y2="50" />
+            
+            <circle id="corpo-1" class="forca-corpo hidden-part" cx="140" cy="70" r="20" /> <line id="corpo-2" class="forca-corpo hidden-part" x1="140" y1="90" x2="140" y2="150" /> <line id="corpo-3" class="forca-corpo hidden-part" x1="140" y1="110" x2="110" y2="140" /> <line id="corpo-4" class="forca-corpo hidden-part" x1="140" y1="110" x2="170" y2="140" /> <line id="corpo-5" class="forca-corpo hidden-part" x1="140" y1="150" x2="110" y2="190" /> <line id="corpo-6" class="forca-corpo hidden-part" x1="140" y1="150" x2="170" y2="190" /> </svg>
+
+        <div class="dica-box">
+            <p style="margin: 0;"><strong>ARQUIVO DE DICA:</strong> <span id="dica">Conectando...</span></p>
+        </div>
+
+        <div class="word-display" id="palavra-secreta"></div>
+
+        <div class="status-message" id="mensagem-texto"></div>
+
+        <div class="keyboard" id="teclado"></div>
+
+        <div class="game-controls">
+            <button id="btn-reiniciar" class="hidden-element" onclick="reiniciarJogo()">🔄 Reiniciar Sistema</button>
+            <a href="index.html">
+                <button>🚪 Voltar ao Menu</button>
+            </a>
+        </div>
+        
+    </div>
+
+    <script>
+        // Banco de Dados de Palavras Hacker/Gamer
+        const palavrasComDicas = [
+            { palavra: "PROCESSADOR", dica: "O cérebro do computador." },
+            { palavra: "TECLADO", dica: "Sua principal arma para digitar." },
+            { palavra: "SERVIDOR", dica: "Onde os sites e jogos ficam hospedados." },
+            { palavra: "ALGORITMO", dica: "Passo a passo para resolver um problema." },
+            { palavra: "CIBERNETICA", dica: "Ciência voltada ao controle e comunicação." },
+            { palavra: "FIREWALL", dica: "Escudo de proteção contra invasores na rede." },
+            { palavra: "HARDWARE", dica: "A parte física do computador que você pode chutar." },
+            { palavra: "SOFTWARE", dica: "A parte lógica do computador que você pode xingar." },
+            { palavra: "INTERFACE", dica: "Conexão visual entre o jogador e o sistema." },
+            { palavra: "MULTIVERSO", dica: "Múltiplas realidades e dimensões em jogos." }
+        ];
+
+        let palavraSecreta = "";
+        let dicaAtual = "";
+        let letrasCertas = [];
+        let erros = 0;
+        const maxErros = 6;
+
+        function sortearPalavra() {
+            const indice = Math.floor(Math.random() * palavrasComDicas.length);
+            palavraSecreta = palavrasComDicas[indice].palavra;
+            dicaAtual = palavrasComDicas[indice].dica;
+            document.getElementById("dica").textContent = dicaAtual;
+        }
+
+        function desenharPalavra() {
+            const container = document.getElementById("palavra-secreta");
+            container.innerHTML = "";
+            
+            for (let i = 0; i < palavraSecreta.length; i++) {
+                let letra = palavraSecreta[i];
+                let div = document.createElement("div");
+                div.className = "letter-box";
+                
+                if (letrasCertas.includes(letra)) {
+                    div.innerHTML = letra;
+                } else {
+                    div.innerHTML = ""; // Mantém vazio, só a bordinha roxa aparece
+                }
+                
+                container.appendChild(div);
+            }
+        }
+
+        function criarTeclado() {
+            const teclado = document.getElementById("teclado");
+            teclado.innerHTML = "";
+            const letras = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            
+            for (let i = 0; i < letras.length; i++) {
+                let btn = document.createElement("button");
+                btn.innerHTML = letras[i];
+                btn.className = "key-button";
+                btn.onclick = function() {
+                    verificarLetra(letras[i], btn);
+                };
+                teclado.appendChild(btn);
+            }
+        }
+
+        function verificarLetra(letra, botaoPressionado) {
+            botaoPressionado.disabled = true; // Desativa o botão clicado
+
+            if (palavraSecreta.includes(letra)) {
+                letrasCertas.push(letra);
+                desenharPalavra();
+                verificarVitoria();
+            } else {
+                erros++;
+                atualizarBoneco();
+                verificarDerrota();
+            }
+        }
+
+        function atualizarBoneco() {
+            if (erros <= maxErros) {
+                // Revela a parte do corpo correspondente ao erro
+                document.getElementById(`corpo-${erros}`).classList.remove("hidden-part");
+                document.getElementById(`corpo-${erros}`).classList.add("show-part");
+            }
+        }
+
+        function verificarVitoria() {
+            let ganhou = true;
+            for (let i = 0; i < palavraSecreta.length; i++) {
+                if (!letrasCertas.includes(palavraSecreta[i])) {
+                    ganhou = false;
+                }
+            }
+            
+            if (ganhou) {
+                const msg = document.getElementById("mensagem-texto");
+                msg.innerHTML = "🎉 ACESSO CONCEDIDO!";
+                msg.className = "status-message success";
+                finalizarJogo();
+            }
+        }
+
+        function verificarDerrota() {
+            if (erros === maxErros) {
+                const msg = document.getElementById("mensagem-texto");
+                msg.innerHTML = `💀 SISTEMA BLOQUEADO! <br><span style="font-size:1rem; color:var(--text-secondary)">A palavra era: <strong style="color:var(--text-main)">${palavraSecreta}</strong></span>`;
+                msg.className = "status-message failure";
+                finalizarJogo();
+            }
+        }
+
+        function finalizarJogo() {
+            const botoes = document.querySelectorAll(".key-button");
+            botoes.forEach(btn => btn.disabled = true); // Bloqueia todo o teclado
+            document.getElementById("btn-reiniciar").classList.remove("hidden-element");
+            document.getElementById("teclado").classList.add("hidden-element"); // Esconde o teclado para focar nos botões finais
+        }
+
+        function reiniciarJogo() {
+            erros = 0;
+            letrasCertas = [];
+            
+            // Limpa a mensagem
+            const msg = document.getElementById("mensagem-texto");
+            msg.innerHTML = "";
+            msg.className = "status-message";
+            
+            // Esconde o botão de reiniciar e volta o teclado
+            document.getElementById("btn-reiniciar").classList.add("hidden-element");
+            document.getElementById("teclado").classList.remove("hidden-element");
+            
+            // Esconde todas as partes do boneco
+            for(let i=1; i<=6; i++) {
+                document.getElementById(`corpo-${i}`).classList.add("hidden-part");
+                document.getElementById(`corpo-${i}`).classList.remove("show-part");
+            }
+            
+            sortearPalavra();
+            desenharPalavra();
+            criarTeclado();
+        }
+
+        // --- SISTEMA DE PERFIL GAMER ---
+        document.addEventListener("DOMContentLoaded", function () {
+            let personagem = localStorage.getItem("personagem");
+            let emoji = "👤";
+
+            // Mapa de Emojis conforme o index.html
+            if (personagem === "Sentinel Prime" || personagem === "Homem de Ferro") emoji = "🤖";
+            else if (personagem === "Phantom Striker" || personagem === "Homem-Aranha") emoji = "🕷️";
+            else if (personagem === "Titan Force" || personagem === "Hulk") emoji = "💚";
+            else if (personagem === "Storm Wielder" || personagem === "Thor") emoji = "⚡";
+            else if (personagem === "Shield Guardian" || personagem === "Capitão America") emoji = "🛡️";
+
+            if (!personagem) personagem = "Jogador Não Registrado";
+
+            document.getElementById("heroi").innerHTML = `<span>🎮 Operador: ${emoji} ${personagem}</span>`;
+
+            // Inicia a primeira partida
+            reiniciarJogo();
+        });
+    </script>
+</body>
+</html>
